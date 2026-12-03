@@ -1,0 +1,41 @@
+/* Palet Rewind. Gelap bawaan; terang via [data-theme='light']. */
+:root {
+  --c-900: #0F2A1D;
+  --c-700: #375534;
+  --c-500: #6B9071;
+  --c-300: #AEC3B0;
+  --c-100: #E3EED4;
+
+  /* Peran semantik (tema gelap) */
+  --bg: var(--c-900);
+  --surface: var(--c-700);
+  --surface-raised: color-mix(in srgb, var(--c-700) 82%, #fff);
+  --border: color-mix(in srgb, var(--c-300) 28%, transparent);
+  --text: var(--c-100);
+  --text-muted: var(--c-300);
+  --accent: var(--c-100);
+  --accent-text: var(--c-900);
+  --chip: color-mix(in srgb, var(--c-500) 45%, transparent);
+  --danger: #E88A8A;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+
+  --radius: 12px;
+  --radius-lg: 20px;
+  --gap: 16px;
+  --space: 24px;
+  --sidebar-w: 260px;
+}
+
+[data-theme='light'] {
+  --bg: var(--c-100);
+  --surface: #FFFFFF;
+  --surface-raised: var(--c-100);
+  --border: color-mix(in srgb, var(--c-700) 22%, transparent);
+  --text: var(--c-900);
+  --text-muted: var(--c-700);
+  --accent: var(--c-700);
+  --accent-text: var(--c-100);
+  --chip: color-mix(in srgb, var(--c-500) 35%, transparent);
+  --danger: #B23B3B;
+  --shadow: 0 8px 24px rgba(15, 42, 29, 0.10);
+}
