@@ -14,13 +14,14 @@
     import { renderShell } from './js/ui/shell.js';
     import { getSession, signOut } from './js/auth.js';
     import { requireSession } from './js/guard.js';
+    import { initDashboard } from './js/pages/dashboard.js';
 
     const redirect = (u) => { location.href = u; };
     const session = await requireSession({ getSession, redirect });
     if (session) {
       const main = renderShell('dashboard');
       document.getElementById('logout')?.addEventListener('click', async () => { await signOut(); redirect('login.html'); });
-      main.innerHTML = '<h1>Dashboard</h1><p class="muted">Isi dashboard menyusul.</p>';
+      await initDashboard(main, redirect);
     }
   </script>
 </body>

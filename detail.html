@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detail · Rewind</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    .detail {
+      display: grid; grid-template-columns: minmax(220px, 320px) 1fr;
+      gap: var(--space); align-items: start;
+    }
+    .detail__poster {
+      aspect-ratio: 2/3; width: 100%; object-fit: cover;
+      border-radius: var(--radius-lg); background: var(--c-500);
+    }
+    .detail__meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .detail__progress { align-items: flex-end; }
+    .detail__progress .field { flex: 1; }
+    .detail__platforms { flex-wrap: wrap; }
+    @media (max-width: 720px) {
+      .detail { grid-template-columns: 1fr; }
+      .detail__poster { max-width: 320px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module">
+    import { renderShell } from './js/ui/shell.js';
+    import { getSession, signOut } from './js/auth.js';
+    import { requireSession } from './js/guard.js';
+    import { initDetail } from './js/pages/detail.js';
+
+    const redirect = (u) => { location.href = u; };
+    const session = await requireSession({ getSession, redirect });
+    if (session) {
+      const main = renderShell('koleksi');
+      document.getElementById('logout')?.addEventListener('click', async () => { await signOut(); redirect('login.html'); });
+      await initDetail(main);
+    }
+  </script>
+</body>
+</html>

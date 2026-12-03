@@ -1,0 +1,253 @@
+import { getTitle, updateTitle, deleteTitle } from '../titles.js';
+import { getProfile } from '../profile.js';
+import { supabase } from '../supabase.js';
+import { ensureAvailability } from '../availability.js';
+import { applyStatusChange } from '../logic/status.js';
+import { posterSrc } from '../logic/poster.js';
+import { escapeHtml } from '../logic/escape.js';
+
+const STATUS_OPTIONS = [
+  ['mau_ditonton', 'Mau ditonton'],
+  ['sedang_ditonton', 'Sedang ditonton'],
+  ['selesai', 'Selesai'],
+  ['dihentikan', 'Dihentikan'],
+];
+
+const TYPE_LABEL = { film: 'Film', series: 'Series' };
+const KIND_LABEL = { subscription: 'Langganan', rent: 'Sewa', buy: 'Beli', free: 'Gratis' };
+const RATINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+function options(values, selected) {
+  return values
+    .map(([value, label]) =>
+      `<option value="${value}"${value === selected ? ' selected' : ''}>${escapeHtml(label)}</option>`
+    )
+    .join('');
+}
+
+function countryName(code) {
+  try {
+    return new Intl.DisplayNames(['id'], { type: 'region' }).of(code) || code;
+  } catch {
+    return code;
+  }
+}
+
+/**
+ * @param {HTMLElement} el
+ * @param {import('../types.js').Availability|null} availability
+ * @param {string} country
+ * @param {string|null} updatedAt
+ */
+function renderAvailability(el, availability, country, updatedAt) {
+  const heading = `<h2>Tersedia di ${escapeHtml(countryName(country))}</h2>`;
+  const platforms = availability?.platforms ?? [];
+  const body = platforms.length
+    ? `<div class="row detail__platforms">${platforms
+        .map(
+          (p) =>
+            `<span class="chip chip--accent">${escapeHtml(p.name)} · ${escapeHtml(
+              KIND_LABEL[p.kind] ?? p.kind
+            )}</span>`
+        )
+        .join('')}</div>`
+    : '<p class="muted">Belum ada info ketersediaan</p>';
+  const updated = updatedAt ? '<p class="muted">Diperbarui hari ini</p>' : '';
+
+  el.innerHTML = heading + body + updated;
+}
+
+/**
+ * Isi halaman Detail untuk judul dari `?id=`.
+ * @param {HTMLElement} main
+ */
+export async function initDetail(main) {
+  const id = new URLSearchParams(location.search).get('id');
+
+  let t;
+  try {
+    t = id ? await getTitle(id) : null;
+  } catch {
+    main.innerHTML = `
+      <div class="empty">
+        <p>Gagal memuat judul.</p>
+        <a class="btn" href="koleksi.html">Kembali ke Koleksi</a>
+      </div>`;
+    return;
+  }
+
+  if (!t) {
+    main.innerHTML = `
+      <div class="empty">
+        <p>Judul tidak ditemukan</p>
+        <a class="btn" href="koleksi.html">Kembali ke Koleksi</a>
+      </div>`;
+    return;
+  }
+
+  let country = 'ID';
+  try {
+    country = (await getProfile()).country || 'ID';
+  } catch {
+    // Tetap tampilkan halaman; bagian ketersediaan memakai negara bawaan.
+  }
+
+  const name = escapeHtml(t.title);
+  const year = t.year == null ? '' : `<span>${t.year}</span>`;
+  const type = `<span class="chip chip--accent">${escapeHtml(TYPE_LABEL[t.type] ?? t.type)}</span>`;
+  const genres = (t.genres ?? []).map((g) => `<span class="chip">${escapeHtml(g)}</span>`).join('');
+  const overview = t.overview
+    ? `<p>${escapeHtml(t.overview)}</p>`
+    : '<p class="muted">Tanpa sinopsis</p>';
+
+  main.innerHTML = `
+    <div class="page-head">
+      <a class="btn btn--ghost" href="koleksi.html">← Koleksi</a>
+    </div>
+    <div class="detail">
+      <img class="detail__poster" src="${escapeHtml(posterSrc(t))}" alt="${name}">
+      <div class="stack">
+        <h1>${name}</h1>
+        <div class="detail__meta">${year}${type}${genres}</div>
+        ${overview}
+
+        <div class="field">
+          <label for="status">Status</label>
+          <select class="select" id="status">${options(STATUS_OPTIONS, t.status)}</select>
+        </div>
+
+        <div class="field">
+          <span>Rating</span>
+          <div class="rating-pills" role="group" aria-label="Rating">
+            ${RATINGS.map(
+              (n) =>
+                `<button class="rating-pill" type="button" data-rating="${n}" aria-pressed="${
+                  t.rating === n
+                }">${n}</button>`
+            ).join('')}
+            <button class="btn btn--ghost btn--pill" type="button" id="no-rating" aria-pressed="${
+              t.rating == null
+            }">Tanpa rating</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="notes">Catatan</label>
+          <textarea class="textarea" id="notes">${escapeHtml(t.notes ?? '')}</textarea>
+        </div>
+
+        ${
+          t.type === 'series'
+            ? `<div class="row detail__progress">
+                <div class="field">
+                  <label for="season">Season</label>
+                  <input class="input" id="season" type="number" min="0" value="${t.current_season ?? ''}">
+                </div>
+                <div class="field">
+                  <label for="episode">Episode</label>
+                  <input class="input" id="episode" type="number" min="0" value="${t.current_episode ?? ''}">
+                </div>
+                ${t.total_seasons == null ? '' : `<span class="muted">dari ${t.total_seasons} season</span>`}
+              </div>`
+            : ''
+        }
+
+        <section id="availability" class="stack"></section>
+
+        <div class="row">
+          <button class="btn" id="save" type="button">Simpan</button>
+          <button class="btn btn--danger" id="delete" type="button">Hapus</button>
+          <span class="toast" id="toast" role="status" aria-live="polite" hidden></span>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const statusEl = main.querySelector('#status');
+  const notesEl = main.querySelector('#notes');
+  const seasonEl = main.querySelector('#season');
+  const episodeEl = main.querySelector('#episode');
+  const toast = main.querySelector('#toast');
+
+  let rating = t.rating;
+
+  function syncRating() {
+    main.querySelectorAll('[data-rating]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.rating) === rating));
+    });
+    main.querySelector('#no-rating').setAttribute('aria-pressed', String(rating == null));
+  }
+
+  main.querySelectorAll('[data-rating]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const n = Number(btn.dataset.rating);
+      rating = rating === n ? null : n;
+      syncRating();
+    });
+  });
+
+  main.querySelector('#no-rating').addEventListener('click', () => {
+    rating = null;
+    syncRating();
+  });
+
+  function showToast(message, isError) {
+    toast.hidden = false;
+    toast.textContent = message;
+    toast.className = `toast ${isError ? 'toast--error' : 'toast--ok'}`;
+  }
+
+  function numberOrNull(el) {
+    if (!el || el.value === '') return null;
+    const n = Number(el.value);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  main.querySelector('#save').addEventListener('click', async () => {
+    const nextStatus = statusEl.value;
+    const patch = {
+      status: nextStatus,
+      rating,
+      notes: notesEl.value.trim() || null,
+      current_season: numberOrNull(seasonEl),
+      current_episode: numberOrNull(episodeEl),
+    };
+    if (nextStatus !== t.status) {
+      Object.assign(patch, applyStatusChange(t, nextStatus, new Date().toISOString().slice(0, 10)));
+    }
+
+    try {
+      t = await updateTitle(t.id, patch);
+      showToast('Tersimpan', false);
+    } catch {
+      showToast('Gagal menyimpan', true);
+    }
+  });
+
+  main.querySelector('#delete').addEventListener('click', async () => {
+    if (!confirm('Hapus judul ini?')) return;
+    try {
+      await deleteTitle(t.id);
+      location.href = 'koleksi.html';
+    } catch {
+      showToast('Gagal menghapus', true);
+    }
+  });
+
+  const availabilityEl = main.querySelector('#availability');
+  if (t.tmdb_id == null) {
+    availabilityEl.hidden = true;
+  } else {
+    const cached = t.availability;
+    const result = await ensureAvailability(
+      t,
+      country,
+      (functionName, body) => supabase.functions.invoke(functionName, body),
+      new Date(),
+      (titleId, patch) => updateTitle(titleId, patch)
+    );
+    const updatedAt =
+      t.availability_updated_at ?? (result && result !== cached ? new Date().toISOString() : null);
+    renderAvailability(availabilityEl, result, country, updatedAt);
+  }
+}

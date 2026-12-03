@@ -1,11 +1,11 @@
 # Progress
 
-- [ ] Task 1: Skema database dan RLS
-- [ ] Task 2: Logika murni dan tipe data
-- [ ] Task 3: Edge Function pencarian TMDB
-- [ ] Task 4: Edge Function ketersediaan platform
-- [ ] Task 5: Fondasi tampilan dan kerangka halaman
-- [ ] Task 6: Auth, penjaga halaman, landing, login/register
+- [x] Task 1: Skema database dan RLS
+- [x] Task 2: Logika murni dan tipe data
+- [x] Task 3: Edge Function pencarian TMDB
+- [x] Task 4: Edge Function ketersediaan platform
+- [x] Task 5: Fondasi tampilan dan kerangka halaman
+- [x] Task 6: Auth, penjaga halaman, landing, login/register
 - [ ] Task 7: Lapisan data dan halaman Koleksi
 - [ ] Task 8: Halaman Tambah judul
 - [ ] Task 9: Halaman Detail dan badge ketersediaan
