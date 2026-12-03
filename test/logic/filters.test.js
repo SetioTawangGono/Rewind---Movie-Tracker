@@ -40,3 +40,12 @@ test('filterTitles tidak mengubah array masukan', () => {
   filterTitles(ts, { type: 'film' });
   assert.deepEqual(ts.map((t) => t.id), ['a', 'b', 'c']);
 });
+
+test('filterTitles tahan created_at rusak', () => {
+  const ts = [
+    makeTitle({ id: 'x', created_at: 'bukan-tanggal' }),
+    makeTitle({ id: 'y', created_at: '2026-05-01T00:00:00.000Z' }),
+  ];
+  const out = filterTitles(ts, {});
+  assert.equal(out[0].id, 'y');
+});

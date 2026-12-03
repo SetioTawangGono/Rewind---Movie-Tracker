@@ -12,7 +12,16 @@
   <div id="app"></div>
   <script type="module">
     import { renderShell } from './js/ui/shell.js';
-    renderShell('dashboard');
+    import { getSession, signOut } from './js/auth.js';
+    import { requireSession } from './js/guard.js';
+
+    const redirect = (u) => { location.href = u; };
+    const session = await requireSession({ getSession, redirect });
+    if (session) {
+      const main = renderShell('dashboard');
+      document.getElementById('logout')?.addEventListener('click', async () => { await signOut(); redirect('login.html'); });
+      main.innerHTML = '<h1>Dashboard</h1><p class="muted">Isi dashboard menyusul.</p>';
+    }
   </script>
 </body>
 </html>

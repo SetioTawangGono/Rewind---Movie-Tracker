@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk · Rewind</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    .auth-wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+    .auth-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+    .auth-brand svg { width: 28px; height: 28px; }
+    .auth-card { width: 100%; max-width: 420px; }
+    .auth-card h1 { font-size: 28px; }
+  </style>
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12a8 8 0 1 1 2.3 5.6"/><path d="M4 18v-6h6"/></svg>
+      <span>Rewind</span>
+    </div>
+
+    <div class="auth-card card card--raised">
+      <div class="segment" role="tablist" style="display:flex;width:100%;margin-bottom:20px">
+        <button class="segment__item" id="tab-masuk" type="button" role="tab" aria-selected="true" style="flex:1">Masuk</button>
+        <button class="segment__item" id="tab-daftar" type="button" role="tab" aria-selected="false" style="flex:1">Daftar</button>
+      </div>
+
+      <h1 id="auth-title">Masuk</h1>
+
+      <form id="auth-form" class="stack" novalidate>
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="input" id="email" type="email" autocomplete="email" required placeholder="nama@email.com">
+        </div>
+        <div class="field">
+          <label for="password">Kata sandi</label>
+          <input class="input" id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="••••••••">
+        </div>
+        <p class="form-error" id="auth-error" role="alert" hidden></p>
+        <button class="btn" id="auth-submit" type="submit">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { getSession, signIn, signUp } from './js/auth.js';
+    import { redirectIfSignedIn } from './js/guard.js';
+
+    const redirect = (u) => { location.href = u; };
+    redirectIfSignedIn({ getSession, redirect });
+
+    let mode = location.hash === '#daftar' ? 'daftar' : 'masuk';
+    const title = document.getElementById('auth-title');
+    const submit = document.getElementById('auth-submit');
+    const errorEl = document.getElementById('auth-error');
+    const tabMasuk = document.getElementById('tab-masuk');
+    const tabDaftar = document.getElementById('tab-daftar');
+
+    function setMode(m) {
+      mode = m;
+      const masuk = m === 'masuk';
+      title.textContent = masuk ? 'Masuk' : 'Daftar';
+      submit.textContent = masuk ? 'Masuk' : 'Daftar';
+      tabMasuk.setAttribute('aria-selected', String(masuk));
+      tabDaftar.setAttribute('aria-selected', String(!masuk));
+      errorEl.hidden = true;
+    }
+
+    tabMasuk.addEventListener('click', () => setMode('masuk'));
+    tabDaftar.addEventListener('click', () => setMode('daftar'));
+    setMode(mode);
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorEl.hidden = true;
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      submit.disabled = true;
+      const { error } = mode === 'masuk' ? await signIn(email, password) : await signUp(email, password);
+      submit.disabled = false;
+      if (error) {
+        errorEl.textContent = 'Email atau kata sandi salah.';
+        errorEl.hidden = false;
+        return;
+      }
+      redirect('dashboard.html');
+    });
+  </script>
+</body>
+</html>

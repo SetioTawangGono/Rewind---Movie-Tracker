@@ -3,5 +3,5 @@
  * @returns {string}
  */
 export function posterSrc({ poster_url }) {
-  return poster_url || 'img/no-poster.svg';
+  return (poster_url && poster_url.trim()) || 'img/no-poster.svg';
 }

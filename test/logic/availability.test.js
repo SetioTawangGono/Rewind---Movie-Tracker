@@ -38,3 +38,8 @@ test('isAvailabilityStale true bila waktu cache tidak diketahui', () => {
   const t = makeTitle({ availability: { country: 'ID', platforms: [] }, availability_updated_at: null });
   assert.equal(isAvailabilityStale(t, NOW, 'ID'), true);
 });
+
+test('isAvailabilityStale true bila tanggal cache rusak', () => {
+  const t = makeTitle({ availability: { country: 'ID', platforms: [] }, availability_updated_at: 'bukan-tanggal' });
+  assert.equal(isAvailabilityStale(t, NOW, 'ID'), true);
+});

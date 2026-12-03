@@ -13,7 +13,7 @@ export function summarize(ts) {
     if (t.status in byStatus) byStatus[t.status] += 1;
     if (t.type === 'film') films += 1;
     if (t.type === 'series') series += 1;
-    if (t.rating != null) {
+    if (typeof t.rating === 'number' && !Number.isNaN(t.rating)) {
       sum += t.rating;
       rated += 1;
     }

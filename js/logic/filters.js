@@ -17,5 +17,9 @@ export function filterTitles(ts, f = {}) {
         (f.minRating == null || (t.rating != null && t.rating >= f.minRating)) &&
         (!query || t.title.toLowerCase().includes(query)),
     )
-    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    .sort((a, b) => {
+      const ta = new Date(a.created_at).getTime() || 0;
+      const tb = new Date(b.created_at).getTime() || 0;
+      return tb - ta;
+    });
 }

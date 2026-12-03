@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rewind · Catat semua yang kamu tonton</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    .landing { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    .landing__top { display: flex; align-items: center; justify-content: space-between; padding: 24px 0; }
+    .landing__brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+    .landing__brand svg { width: 28px; height: 28px; }
+    .landing__hero { text-align: center; padding: 64px 0 40px; }
+    .landing__hero h1 { font-size: 44px; margin-bottom: 12px; }
+    .landing__hero p { color: var(--text-muted); margin-bottom: 28px; }
+    .landing__preview { background: var(--surface); border-radius: var(--radius-lg); padding: 24px; margin: 40px 0; }
+    .landing__features { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); margin-bottom: 40px; }
+    .landing__footer { text-align: center; color: var(--text-muted); font-size: 13px; padding: 32px 0; }
+    @media (max-width: 800px) { .landing__features { grid-template-columns: 1fr; } .landing__hero h1 { font-size: 32px; } }
+  </style>
+</head>
+<body>
+  <div class="landing">
+    <header class="landing__top">
+      <div class="landing__brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12a8 8 0 1 1 2.3 5.6"/><path d="M4 18v-6h6"/></svg>
+        <span>Rewind</span>
+      </div>
+      <div class="row">
+        <a class="btn btn--ghost" href="login.html">Masuk</a>
+        <a class="btn" href="login.html#daftar">Daftar</a>
+      </div>
+    </header>
+
+    <section class="landing__hero">
+      <h1>Catat semua yang kamu tonton.</h1>
+      <p>Rewind menyimpan film dan series-mu, lengkap dengan poster, progres, dan tempat nonton.</p>
+      <div class="row" style="justify-content:center">
+        <a class="btn" href="login.html#daftar">MulaI gratis</a>
+        <a class="btn btn--ghost" href="login.html">Masuk</a>
+      </div>
+    </section>
+
+    <div class="landing__preview card card--raised">
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat card"><div class="stat__label">Total judul</div><div class="stat__value">48</div></div>
+        <div class="stat card"><div class="stat__label">Selesai</div><div class="stat__value">31</div></div>
+        <div class="stat card"><div class="stat__label">Sedang ditonton</div><div class="stat__value">4</div></div>
+      </div>
+    </div>
+
+    <section class="landing__features">
+      <article class="card card--raised"><h3>Koleksi berposter</h3><p class="muted">Simpan judul, status, rating, dan catatan dalam satu koleksi pribadi.</p></article>
+      <article class="card card--raised"><h3>Lanjut nonton</h3><p class="muted">Catat season dan episode agar mudah melanjutkan series-mu.</p></article>
+      <article class="card card--raised"><h3>Tersedia di mana?</h3><p class="muted">Lihat pilihan langganan, sewa, beli, dan gratis di Indonesia.</p></article>
+    </section>
+
+    <footer class="landing__footer">
+      Data dari TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
+    </footer>
+  </div>
+</body>
+</html>

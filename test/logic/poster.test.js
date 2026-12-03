@@ -10,3 +10,7 @@ test('posterSrc memakai gambar bawaan bila poster_url null', () => {
   assert.equal(posterSrc({ poster_url: null }), 'img/no-poster.svg');
   assert.equal(posterSrc({}), 'img/no-poster.svg');
 });
+
+test('posterSrc memakai gambar bawaan bila poster_url hanya spasi', () => {
+  assert.equal(posterSrc({ poster_url: '   ' }), 'img/no-poster.svg');
+});

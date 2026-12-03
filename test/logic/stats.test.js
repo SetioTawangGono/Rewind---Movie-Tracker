@@ -29,3 +29,8 @@ test('summarize menghitung status, tipe, dan rata-rata rating', () => {
 test('summarize mengabaikan rating kosong pada rata-rata', () => {
   assert.equal(summarize([makeTitle({ rating: null })]).averageRating, null);
 });
+
+test('summarize mengabaikan rating NaN', () => {
+  assert.equal(summarize([makeTitle({ rating: NaN })]).averageRating, null);
+  assert.equal(summarize([makeTitle({ rating: 5 }), makeTitle({ rating: NaN })]).averageRating, 5);
+});
