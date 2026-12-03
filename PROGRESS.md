@@ -12,14 +12,21 @@
 - [x] Task 10: Dashboard
 - [x] Task 11: Pengaturan dan dokumentasi
 
-**Status tes:** 84 lulus, 0 gagal (`npm test`).
+**Status tes:** 87 lulus, 0 gagal (`npm test`).
+
+## Terverifikasi live (3 Des 2026)
+
+- Proyek Supabase `nekohqjnrczrnvdxblvm`, tabel `profiles` + `titles` + RLS aktif.
+- Secret `TMDB_TOKEN` dan `RAPIDAPI_KEY` (kunci MoTN v4) terpasang.
+- `search-titles`: query "inception" → 200, hasil berisi poster w342, judul, tahun.
+- `search-titles` mode details (Breaking Bad, tmdb 1396) → 200, genres + 5 season + 62 episode.
+- `get-availability` (Inception/ID, Breaking Bad/ID) → 200, Netflix langganan / Apple TV sewa-beli.
 
 ## Belum bisa diverifikasi di mesin ini
 
-- pgTAP (`supabase db reset && supabase test db`) — Docker & Supabase CLI tidak terpasang.
-- Edge Function live (`supabase functions serve`) — Deno & token tidak ada.
-- Koneksi Supabase asli — `js/config.js` masih placeholder.
-- Deploy + verifikasi rilis (Task 11 Step 3-4).
+- pgTAP (`supabase db reset && supabase test db`) — Docker tidak terpasang.
+- Login + alur UI penuh — butuh password akun pengguna.
+- Deploy situs statis (Netlify/Vercel/GitHub Pages).
 
 ## Catatan desain (Figma)
 
