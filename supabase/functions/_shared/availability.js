@@ -1,6 +1,13 @@
 const KINDS = ['subscription', 'rent', 'buy', 'free'];
-const BASE = 'https://streaming-availability.p.rapidapi.com';
-const HOST = 'streaming-availability.p.rapidapi.com';
+const RAPID_BASE = 'https://streaming-availability.p.rapidapi.com';
+const RAPID_HOST = 'streaming-availability.p.rapidapi.com';
+const MOTN_BASE = 'https://api.movieofthenight.com/v4';
+
+function optionsFor(raw, cc) {
+  const opts = raw?.streamingOptions;
+  if (!opts) return undefined;
+  return opts[cc] ?? opts[cc.toLowerCase()];
+}
 
 /**
  * @param {any} raw
@@ -9,7 +16,7 @@ const HOST = 'streaming-availability.p.rapidapi.com';
  */
 export function mapAvailability(raw, country) {
   const cc = typeof country === 'string' ? country.toUpperCase() : country;
-  const options = raw?.streamingOptions?.[cc];
+  const options = optionsFor(raw, cc);
   const seen = new Set();
   const platforms = [];
 
@@ -52,16 +59,19 @@ export async function handleAvailabilityRequest(body, fetchFn, key) {
 
   const cc = country.toUpperCase();
   const path = type === 'film' ? 'movie' : 'tv';
-  const url = `${BASE}/shows/${path}/${tmdbId}?country=${encodeURIComponent(cc)}`;
+  // Kunci dari platform Movie of the Night (motn-key-...) memakai API v4 sendiri;
+  // kunci RapidAPI memakai host p.rapidapi.com.
+  const motn = typeof key === 'string' && key.startsWith('motn-key-');
+  const url = motn
+    ? `${MOTN_BASE}/shows/${path}/${tmdbId}?country=${encodeURIComponent(cc.toLowerCase())}`
+    : `${RAPID_BASE}/shows/${path}/${tmdbId}?country=${encodeURIComponent(cc)}`;
+  const headers = motn
+    ? { 'X-API-Key': key }
+    : { 'X-RapidAPI-Key': key, 'X-RapidAPI-Host': RAPID_HOST };
 
   let res;
   try {
-    res = await fetchFn(url, {
-      headers: {
-        'X-RapidAPI-Key': key,
-        'X-RapidAPI-Host': HOST,
-      },
-    });
+    res = await fetchFn(url, { headers });
   } catch {
     return { status: 502, json: { error: 'upstream' } };
   }

@@ -79,13 +79,30 @@
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
       submit.disabled = true;
-      const { error } = mode === 'masuk' ? await signIn(email, password) : await signUp(email, password);
+      const result = mode === 'masuk' ? await signIn(email, password) : await signUp(email, password);
       submit.disabled = false;
-      if (error) {
-        errorEl.textContent = 'Email atau kata sandi salah.';
+
+      if (result.error) {
+        if (result.code === 'invalid_credentials') {
+          errorEl.textContent = 'Email atau kata sandi salah.';
+        } else if (result.code === 'email_not_confirmed') {
+          errorEl.textContent = 'Email belum dikonfirmasi. Buka kotak masuk email, klik tautan konfirmasi, lalu masuk.';
+        } else if (result.code === 'user_already_exists') {
+          errorEl.textContent = 'Email sudah terdaftar. Coba masuk.';
+        } else {
+          errorEl.textContent = `Gagal: ${result.error}`;
+        }
         errorEl.hidden = false;
         return;
       }
+
+      if (result.needsConfirm) {
+        setMode('masuk');
+        errorEl.textContent = 'Akun dibuat. Cek email untuk konfirmasi, lalu masuk.';
+        errorEl.hidden = false;
+        return;
+      }
+
       redirect('dashboard.html');
     });
   </script>

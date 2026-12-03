@@ -54,6 +54,11 @@ test('mapAvailability menerima kode negara huruf kecil', () => {
   assert.equal(a.platforms.length, 1);
 });
 
+test('mapAvailability membaca kunci negara huruf kecil dari API', () => {
+  const raw = { streamingOptions: { id: [{ service: { name: 'Netflix' }, type: 'subscription', link: 'a' }] } };
+  assert.equal(mapAvailability(raw, 'ID').platforms.length, 1);
+});
+
 test('mapAvailability menormalkan link kosong jadi null', () => {
   const raw = { streamingOptions: { ID: [{ service: { name: 'N' }, type: 'rent', link: '   ' }] } };
   assert.equal(mapAvailability(raw, 'ID').platforms[0].link, null);
@@ -131,6 +136,19 @@ test('handleAvailabilityRequest 429 jadi rate_limited', async () => {
   assert.equal(res.status, 429);
   assert.deepEqual(res.json, { error: 'rate_limited' });
   assert.ok(!JSON.stringify(res).includes('SECRET-KEY'));
+});
+
+test('handleAvailabilityRequest kunci motn-key memakai API v4 dan X-API-Key', async () => {
+  let called;
+  const fetchFn = async (url, init) => {
+    called = { url, init };
+    return { status: 200, json: async () => ({ streamingOptions: { id: [] } }) };
+  };
+  const res = await handleAvailabilityRequest(BODY, fetchFn, 'motn-key-abc');
+  assert.equal(res.status, 200);
+  assert.equal(called.url, 'https://api.movieofthenight.com/v4/shows/movie/27205?country=id');
+  assert.equal(called.init.headers['X-API-Key'], 'motn-key-abc');
+  assert.equal(called.init.headers['X-RapidAPI-Key'], undefined);
 });
 
 test('handleAvailabilityRequest status >=400 jadi upstream', async () => {
