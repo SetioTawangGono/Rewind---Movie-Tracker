@@ -17,8 +17,16 @@ export function renderShell(active) {
   const root = document.getElementById('app');
   root.className = 'app';
   root.innerHTML = `
-    <aside class="sidebar">
-      <div class="sidebar__brand">${LOGO}<span>Rewind</span></div>
+    <header class="topbar">
+      <button class="menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="topbar__brand">${LOGO}<span>Rewind</span></div>
+    </header>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">${LOGO}<span>Rewind</span>
+        <button class="sidebar__close" id="nav-close" type="button" aria-label="Tutup menu">✕</button>
+      </div>
       <nav class="sidebar__nav">
         ${NAV.map(([key, label, href]) =>
           `<a class="nav-link" href="${href}"${key === active ? ' aria-current="page"' : ''}>${escapeHtml(label)}</a>`
@@ -32,8 +40,25 @@ export function renderShell(active) {
         <button class="sidebar__logout" id="logout" type="button">Keluar</button>
       </div>
     </aside>
+    <div class="backdrop" id="backdrop"></div>
     <main class="app__main"></main>
   `;
+
+  const menu = root.querySelector('#menu-toggle');
+  const setNav = (open) => {
+    root.classList.toggle('nav-open', open);
+    menu.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+  menu.addEventListener('click', () => setNav(!root.classList.contains('nav-open')));
+  root.querySelector('#nav-close').addEventListener('click', () => setNav(false));
+  root.querySelector('#backdrop').addEventListener('click', () => setNav(false));
+  root.querySelector('.sidebar__nav').addEventListener('click', (e) => {
+    if (e.target.closest('a')) setNav(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setNav(false);
+  });
 
   const btn = root.querySelector('#theme-toggle');
   const label = root.querySelector('#theme-label');

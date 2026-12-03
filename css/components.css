@@ -18,6 +18,15 @@
 .sidebar__foot { display: flex; flex-direction: column; gap: 12px; margin-top: var(--space); }
 .sidebar__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sidebar__logout { background: none; border: 0; text-align: left; padding: 0; cursor: pointer; color: var(--text); }
+.sidebar__close { display: none; margin-left: auto; background: none; border: 0; color: var(--text); font-size: 18px; line-height: 1; padding: 4px; cursor: pointer; }
+
+/* --- Topbar & menu mobile --- */
+.topbar { display: none; align-items: center; gap: 10px; padding: 10px 16px; background: var(--surface); position: sticky; top: 0; z-index: 20; }
+.topbar__brand { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.topbar__brand svg { width: 24px; height: 24px; }
+.menu-btn { background: none; border: 0; padding: 8px 8px 8px 0; cursor: pointer; color: inherit; }
+.menu-btn svg { width: 24px; height: 24px; display: block; }
+.backdrop { display: none; position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, 0.55); }
 
 /* --- Tombol --- */
 .btn {
@@ -105,3 +114,30 @@
 .table { width: 100%; border-collapse: collapse; }
 .table th { text-align: left; color: var(--text-muted); font-weight: 500; padding: 12px 16px; }
 .table td { padding: 12px 16px; border-top: 1px solid var(--border); }
+
+/* --- Responsif (taruh paling akhir agar menimpa aturan dasar) --- */
+@media (max-width: 900px) {
+  .app { display: block; }
+  .sidebar__close { display: block; }
+  .topbar { display: flex; }
+  .sidebar {
+    position: fixed; inset: 0 auto 0 0; width: min(280px, 82vw);
+    transform: translateX(-100%); visibility: hidden;
+    transition: transform 0.2s ease, visibility 0.2s;
+    z-index: 40; overflow-y: auto; box-shadow: var(--shadow);
+  }
+  .app.nav-open .sidebar { transform: none; visibility: visible; }
+  .app.nav-open .backdrop { display: block; }
+  .app__main { padding: 16px; max-width: none; }
+  h1 { font-size: 26px; }
+  .page-head, .row { flex-wrap: wrap; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .poster-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .table { display: block; overflow-x: auto; white-space: nowrap; }
+}
+
+@media (max-width: 480px) {
+  .stats { grid-template-columns: 1fr; }
+  .segment__item { padding: 8px 14px; }
+}
+
