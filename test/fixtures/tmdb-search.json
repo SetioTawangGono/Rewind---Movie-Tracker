@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "id": 27205,
+      "media_type": "movie",
+      "title": "Inception",
+      "release_date": "2010-07-16",
+      "poster_path": "/x.jpg",
+      "overview": "Seorang pencuri yang mencuri rahasia dari alam bawah sadar diberi tugas terbalik."
+    },
+    {
+      "id": 1396,
+      "media_type": "tv",
+      "name": "Breaking Bad",
+      "first_air_date": "2008-01-20",
+      "poster_path": "/y.jpg",
+      "overview": "Guru kimia beralih menjadi produsen narkoba setelah didiagnosis kanker."
+    },
+    {
+      "id": 999,
+      "media_type": "person",
+      "name": "Some Actor"
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+/**
+ * @typedef {'film'|'series'} TitleType
+ *
+ * @typedef {Object} SearchResult
+ * @property {number} tmdb_id
+ * @property {TitleType} type
+ * @property {string} title
+ * @property {number|null} year
+ * @property {string|null} poster_url
+ * @property {string|null} overview
+ *
+ * @typedef {SearchResult & {
+ *   genres: string[],
+ *   total_seasons: number|null,
+ *   total_episodes: number|null,
+ * }} Metadata
+ */
+
+const API_BASE = 'https://api.themoviedb.org/3';
+const POSTER_BASE = 'https://image.tmdb.org/t/p/w342';
+
+/**
+ * @param {string|undefined|null} date
+ * @returns {number|null}
+ */
+export function yearFrom(date) {
+  if (!date) return null;
+  const year = parseInt(String(date).slice(0, 4), 10);
+  return Number.isNaN(year) ? null : year;
+}
+
+function posterUrl(path) {
+  return path ? POSTER_BASE + path : null;
+}
+
+/**
+ * @param {any} raw
+ * @returns {SearchResult[]}
+ */
+export function mapSearchResults(raw) {
+  return (raw.results ?? [])
+    .filter((item) => item.media_type === 'movie' || item.media_type === 'tv')
+    .map((item) => ({
+      tmdb_id: item.id,
+      type: item.media_type === 'movie' ? 'film' : 'series',
+      title: item.title ?? item.name ?? '',
+      year: yearFrom(item.release_date || item.first_air_date),
+      poster_url: posterUrl(item.poster_path),
+      overview: item.overview ?? null,
+    }));
+}
+
+/**
+ * @param {any} raw
+ * @param {TitleType} type
+ * @returns {Metadata}
+ */
+export function mapDetails(raw, type) {
+  const isSeries = type === 'series';
+  return {
+    tmdb_id: raw.id,
+    type,
+    title: raw.title ?? raw.name ?? '',
+    year: yearFrom(raw.release_date || raw.first_air_date),
+    poster_url: posterUrl(raw.poster_path),
+    overview: raw.overview ?? null,
+    genres: (raw.genres ?? []).map((genre) => genre.name),
+    total_seasons: isSeries ? raw.number_of_seasons ?? null : null,
+    total_episodes: isSeries ? raw.number_of_episodes ?? null : null,
+  };
+}
+
+function badRequest() {
+  return { status: 400, json: { error: 'bad_request' } };
+}
+
+/**
+ * @param {any} body
+ * @param {typeof fetch} fetchFn
+ * @param {string|undefined} token
+ * @returns {Promise<{status: number, json: object}>}
+ */
+export async function handleTmdbRequest(body, fetchFn, token) {
+  let url;
+
+  if (body?.mode === 'search') {
+    const query = typeof body.query === 'string' ? body.query.trim() : '';
+    if (!query) return badRequest();
+    url = `${API_BASE}/search/multi?query=${encodeURIComponent(query)}&language=id-ID`;
+  } else if (body?.mode === 'details') {
+    const tmdbId = Number(body.tmdb_id);
+    if (!Number.isInteger(tmdbId) || tmdbId <= 0) return badRequest();
+    if (body.type !== 'film' && body.type !== 'series') return badRequest();
+    const kind = body.type === 'film' ? 'movie' : 'tv';
+    url = `${API_BASE}/${kind}/${tmdbId}?language=id-ID`;
+  } else {
+    return badRequest();
+  }
+
+  const res = await fetchFn(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (res.status === 429) return { status: 429, json: { error: 'rate_limited' } };
+  if (res.status >= 400) return { status: 502, json: { error: 'upstream' } };
+
+  const data = await res.json();
+  if (body.mode === 'search') {
+    return { status: 200, json: { results: mapSearchResults(data) } };
+  }
+  return { status: 200, json: { metadata: mapDetails(data, body.type) } };
+}

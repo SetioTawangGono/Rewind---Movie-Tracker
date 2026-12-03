@@ -1,0 +1,10 @@
+{
+  "id": 1396,
+  "name": "Breaking Bad",
+  "first_air_date": "2008-01-20",
+  "poster_path": "/y.jpg",
+  "overview": "Guru kimia beralih menjadi produsen narkoba setelah didiagnosis kanker.",
+  "genres": [{ "id": 18, "name": "Drama" }],
+  "number_of_seasons": 5,
+  "number_of_episodes": 62
+}

@@ -1,0 +1,23 @@
+{
+  "streamingOptions": {
+    "ID": [
+      {
+        "service": { "id": "netflix", "name": "Netflix" },
+        "type": "subscription",
+        "link": "https://netflix.com/x"
+      },
+      {
+        "service": { "id": "prime", "name": "Prime Video" },
+        "type": "rent",
+        "link": "https://primevideo.com/y"
+      }
+    ],
+    "US": [
+      {
+        "service": { "id": "hulu", "name": "Hulu" },
+        "type": "subscription",
+        "link": "https://hulu.com/z"
+      }
+    ]
+  }
+}
