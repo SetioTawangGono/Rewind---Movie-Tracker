@@ -1,0 +1,8 @@
+design/
+test/
+docs/
+node_modules/
+.playwright-mcp/
+Rewind Plan.md
+PROGRESS.md
+supabase/
