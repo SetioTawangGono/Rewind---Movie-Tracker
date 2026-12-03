@@ -25,8 +25,9 @@ const POSTER_BASE = 'https://image.tmdb.org/t/p/w342';
  */
 export function yearFrom(date) {
   if (!date) return null;
-  const year = parseInt(String(date).slice(0, 4), 10);
-  return Number.isNaN(year) ? null : year;
+  const s = String(date);
+  if (!/^\d{4}/.test(s)) return null;
+  return parseInt(s.slice(0, 4), 10);
 }
 
 function posterUrl(path) {
@@ -97,11 +98,21 @@ export async function handleTmdbRequest(body, fetchFn, token) {
     return badRequest();
   }
 
-  const res = await fetchFn(url, { headers: { Authorization: `Bearer ${token}` } });
+  let res;
+  try {
+    res = await fetchFn(url, { headers: { Authorization: `Bearer ${token}` } });
+  } catch {
+    return { status: 502, json: { error: 'upstream' } };
+  }
   if (res.status === 429) return { status: 429, json: { error: 'rate_limited' } };
   if (res.status >= 400) return { status: 502, json: { error: 'upstream' } };
 
-  const data = await res.json();
+  let data;
+  try {
+    data = await res.json();
+  } catch {
+    return { status: 502, json: { error: 'upstream' } };
+  }
   if (body.mode === 'search') {
     return { status: 200, json: { results: mapSearchResults(data) } };
   }

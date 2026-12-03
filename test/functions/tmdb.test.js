@@ -31,6 +31,7 @@ test('yearFrom mengambil 4 digit awal atau null', () => {
   assert.equal(yearFrom(undefined), null);
   assert.equal(yearFrom(null), null);
   assert.equal(yearFrom('abcd'), null);
+  assert.equal(yearFrom('202-01-15'), null);
 });
 
 test('mapSearchResults membuang person dan memetakan movie/tv', () => {
@@ -137,4 +138,23 @@ test('handleTmdbRequest memetakan 429 dan galat upstream', async () => {
 test('handleTmdbRequest tidak membocorkan token', async () => {
   const res = await handleTmdbRequest({ mode: 'search', query: 'x' }, fakeFetch(200, search), 'SECRET');
   assert.ok(!JSON.stringify(res).includes('SECRET'));
+});
+
+test('handleTmdbRequest fetch melempar jadi upstream', async () => {
+  const res = await handleTmdbRequest(
+    { mode: 'search', query: 'x' },
+    async () => { throw new Error('jaringan'); },
+    'SECRET',
+  );
+  assert.equal(res.status, 502);
+  assert.deepEqual(res.json, { error: 'upstream' });
+});
+
+test('handleTmdbRequest body rusak jadi upstream', async () => {
+  const res = await handleTmdbRequest(
+    { mode: 'search', query: 'x' },
+    async () => ({ status: 200, json: async () => { throw new Error('bukan json'); } }),
+    'SECRET',
+  );
+  assert.equal(res.status, 502);
 });

@@ -17,7 +17,12 @@ Deno.serve(async (req) => {
     });
   }
 
-  const body = await req.json();
+  let body;
+  try {
+    body = await req.json();
+  } catch {
+    return new Response(JSON.stringify({ error: 'bad_request' }), { status: 400, headers: corsHeaders });
+  }
   const { status, json } = await handleTmdbRequest(body, fetch, Deno.env.get('TMDB_TOKEN'));
   return new Response(JSON.stringify(json), { status, headers: corsHeaders });
 });

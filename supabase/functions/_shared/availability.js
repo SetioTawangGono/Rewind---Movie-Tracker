@@ -8,12 +8,13 @@ const HOST = 'streaming-availability.p.rapidapi.com';
  * @returns {import('../../../js/types.js').Availability}
  */
 export function mapAvailability(raw, country) {
-  const options = raw?.streamingOptions?.[country];
+  const cc = typeof country === 'string' ? country.toUpperCase() : country;
+  const options = raw?.streamingOptions?.[cc];
   const seen = new Set();
   const platforms = [];
 
   for (const opt of Array.isArray(options) ? options : []) {
-    const name = opt?.service?.name ?? '';
+    const name = typeof opt?.service?.name === 'string' ? opt.service.name.trim() : '';
     const kind = opt?.type;
     if (!name || !KINDS.includes(kind)) continue;
 
@@ -21,10 +22,11 @@ export function mapAvailability(raw, country) {
     if (seen.has(key)) continue;
     seen.add(key);
 
-    platforms.push({ name, kind, link: opt.link ?? null });
+    const link = typeof opt.link === 'string' && opt.link.trim() ? opt.link : null;
+    platforms.push({ name, kind, link });
   }
 
-  return { country, platforms };
+  return { country: cc, platforms };
 }
 
 /**
@@ -39,7 +41,8 @@ export async function handleAvailabilityRequest(body, fetchFn, key) {
   const country = body?.country;
 
   if (
-    !Number.isFinite(tmdbId) ||
+    !Number.isInteger(tmdbId) ||
+    tmdbId <= 0 ||
     (type !== 'film' && type !== 'series') ||
     typeof country !== 'string' ||
     country.length !== 2
@@ -47,8 +50,9 @@ export async function handleAvailabilityRequest(body, fetchFn, key) {
     return { status: 400, json: { error: 'bad_request' } };
   }
 
+  const cc = country.toUpperCase();
   const path = type === 'film' ? 'movie' : 'tv';
-  const url = `${BASE}/shows/${path}/${tmdbId}?country=${encodeURIComponent(country)}`;
+  const url = `${BASE}/shows/${path}/${tmdbId}?country=${encodeURIComponent(cc)}`;
 
   let res;
   try {
@@ -67,7 +71,7 @@ export async function handleAvailabilityRequest(body, fetchFn, key) {
 
   try {
     const data = await res.json();
-    return { status: 200, json: { availability: mapAvailability(data, country) } };
+    return { status: 200, json: { availability: mapAvailability(data, cc) } };
   } catch {
     return { status: 502, json: { error: 'upstream' } };
   }

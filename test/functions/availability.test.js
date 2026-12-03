@@ -47,6 +47,18 @@ test('mapAvailability dedup nama+kind, simpan yang pertama', () => {
   ]);
 });
 
+test('mapAvailability menerima kode negara huruf kecil', () => {
+  const raw = { streamingOptions: { ID: [{ service: { name: 'Netflix' }, type: 'subscription', link: 'a' }] } };
+  const a = mapAvailability(raw, 'id');
+  assert.equal(a.country, 'ID');
+  assert.equal(a.platforms.length, 1);
+});
+
+test('mapAvailability menormalkan link kosong jadi null', () => {
+  const raw = { streamingOptions: { ID: [{ service: { name: 'N' }, type: 'rent', link: '   ' }] } };
+  assert.equal(mapAvailability(raw, 'ID').platforms[0].link, null);
+});
+
 test('mapAvailability membuang kind tidak valid', () => {
   const raw = {
     streamingOptions: {
@@ -151,6 +163,8 @@ test('handleAvailabilityRequest validasi body', async () => {
     null,
     {},
     { ...BODY, tmdb_id: '27205' },
+    { ...BODY, tmdb_id: 0 },
+    { ...BODY, tmdb_id: -5 },
     { ...BODY, type: 'novel' },
     { ...BODY, country: 'IDN' },
     { ...BODY, country: 42 },
