@@ -9,8 +9,9 @@ const invoke = (name, body) => supabase.functions.invoke(name, { body });
 /**
  * Isi halaman Tambah judul: pencarian TMDB dan form manual.
  * @param {HTMLElement} main
+ * @param {(url: string) => void} [redirect]
  */
-export function initTambah(main) {
+export function initTambah(main, redirect) {
   main.innerHTML = `
     <div class="page-head"><h1>Tambah judul</h1></div>
     <div class="stack">
@@ -123,6 +124,10 @@ export function initTambah(main) {
     }
     const { results: found, error } = await runSearch(invoke, query);
     if (mine !== seq) return;
+    if (error === 'unauthorized') {
+      if (redirect) redirect('login.html');
+      return;
+    }
     if (error) {
       results.innerHTML = '';
       showMessage(errorMessage(error), 'error');
@@ -164,16 +169,21 @@ export function initTambah(main) {
     const year = Number(f.year.value);
     const submit = form.querySelector('button[type="submit"]');
     submit.disabled = true;
-    const { error } = await addTitle({
-      type: manualType,
-      title,
-      year: Number.isInteger(year) && year > 0 ? year : null,
-      poster_url: f.poster_url.value.trim() || null,
-      overview: f.overview.value.trim() || null,
-      genres: f.genres.value.split(',').map((g) => g.trim()).filter(Boolean),
-      status: 'mau_ditonton',
-    });
-    submit.disabled = false;
+    let result;
+    try {
+      result = await addTitle({
+        type: manualType,
+        title,
+        year: Number.isInteger(year) && year > 0 ? year : null,
+        poster_url: f.poster_url.value.trim() || null,
+        overview: f.overview.value.trim() || null,
+        genres: f.genres.value.split(',').map((g) => g.trim()).filter(Boolean),
+        status: 'mau_ditonton',
+      });
+    } finally {
+      submit.disabled = false;
+    }
+    const { error } = result;
     if (error) {
       manualError.textContent = errorMessage(error);
       return;

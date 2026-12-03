@@ -5,6 +5,7 @@ import { ensureAvailability } from '../availability.js';
 import { applyStatusChange } from '../logic/status.js';
 import { posterSrc } from '../logic/poster.js';
 import { escapeHtml } from '../logic/escape.js';
+import { handleAuthError } from '../guard.js';
 
 const STATUS_OPTIONS = [
   ['mau_ditonton', 'Mau ditonton'],
@@ -60,14 +61,16 @@ function renderAvailability(el, availability, country, updatedAt) {
 /**
  * Isi halaman Detail untuk judul dari `?id=`.
  * @param {HTMLElement} main
+ * @param {(url: string) => void} [redirect]
  */
-export async function initDetail(main) {
+export async function initDetail(main, redirect) {
   const id = new URLSearchParams(location.search).get('id');
 
   let t;
   try {
     t = id ? await getTitle(id) : null;
-  } catch {
+  } catch (err) {
+    if (redirect && handleAuthError(err, redirect)) return;
     main.innerHTML = `
       <div class="empty">
         <p>Gagal memuat judul.</p>
@@ -203,7 +206,9 @@ export async function initDetail(main) {
     return Number.isFinite(n) ? n : null;
   }
 
-  main.querySelector('#save').addEventListener('click', async () => {
+  main.querySelector('#save').addEventListener('click', async (e) => {
+    const saveBtn = e.currentTarget;
+    if (saveBtn.disabled) return;
     const nextStatus = statusEl.value;
     const patch = {
       status: nextStatus,
@@ -216,20 +221,28 @@ export async function initDetail(main) {
       Object.assign(patch, applyStatusChange(t, nextStatus, new Date().toISOString().slice(0, 10)));
     }
 
+    saveBtn.disabled = true;
     try {
       t = await updateTitle(t.id, patch);
       showToast('Tersimpan', false);
-    } catch {
+    } catch (err) {
+      if (redirect && handleAuthError(err, redirect)) return;
       showToast('Gagal menyimpan', true);
+    } finally {
+      saveBtn.disabled = false;
     }
   });
 
-  main.querySelector('#delete').addEventListener('click', async () => {
+  main.querySelector('#delete').addEventListener('click', async (e) => {
     if (!confirm('Hapus judul ini?')) return;
+    const delBtn = e.currentTarget;
+    delBtn.disabled = true;
     try {
       await deleteTitle(t.id);
       location.href = 'koleksi.html';
-    } catch {
+    } catch (err) {
+      delBtn.disabled = false;
+      if (redirect && handleAuthError(err, redirect)) return;
       showToast('Gagal menghapus', true);
     }
   });

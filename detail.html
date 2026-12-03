@@ -39,7 +39,7 @@
     if (session) {
       const main = renderShell('koleksi');
       document.getElementById('logout')?.addEventListener('click', async () => { await signOut(); redirect('login.html'); });
-      await initDetail(main);
+      await initDetail(main, redirect);
     }
   </script>
 </body>

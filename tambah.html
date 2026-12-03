@@ -39,7 +39,7 @@
     if (session) {
       const main = renderShell('tambah');
       document.getElementById('logout')?.addEventListener('click', async () => { await signOut(); redirect('login.html'); });
-      initTambah(main);
+      initTambah(main, redirect);
     }
   </script>
 </body>

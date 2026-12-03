@@ -26,7 +26,7 @@ const MESSAGES = {
 /**
  * @param {(name: string, body: object) => Promise<{data?: any, error?: any}>} invoke
  * @param {string} query
- * @returns {Promise<{results: SearchResult[], error: null|'rate_limited'|'upstream'}>}
+ * @returns {Promise<{results: SearchResult[], error: null|'rate_limited'|'upstream'|'unauthorized'}>}
  */
 export async function runSearch(invoke, query) {
   const q = typeof query === 'string' ? query.trim() : '';
@@ -34,7 +34,9 @@ export async function runSearch(invoke, query) {
 
   const { data, error } = await invoke('search-titles', { mode: 'search', query: q });
   if (error) {
-    return { results: [], error: error.context?.status === 429 ? 'rate_limited' : 'upstream' };
+    const status = error.context?.status;
+    if (status === 401) return { results: [], error: 'unauthorized' };
+    return { results: [], error: status === 429 ? 'rate_limited' : 'upstream' };
   }
   return { results: data?.results ?? [], error: null };
 }

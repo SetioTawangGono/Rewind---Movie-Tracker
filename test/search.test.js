@@ -18,6 +18,11 @@ test('runSearch galat lain menjadi upstream', async () => {
   assert.deepEqual(failed, { results: [], error: 'upstream' });
 });
 
+test('runSearch 401 menjadi unauthorized', async () => {
+  const expired = await runSearch(async () => ({ error: { context: { status: 401 } } }), 'dark');
+  assert.deepEqual(expired, { results: [], error: 'unauthorized' });
+});
+
 test('runSearch query kosong tidak memanggil invoke', async () => {
   let calls = 0;
   const empty = await runSearch(async () => {
