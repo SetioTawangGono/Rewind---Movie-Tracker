@@ -1,18 +1,37 @@
-# Rewind
+# 🎬 Rewind
 
-Pelacak film dan series pribadi. HTML, CSS, dan JavaScript biasa (ES modules) + Supabase.
+**Catat semua yang kamu tonton.** Rewind adalah pelacak film dan series pribadi: simpan judul yang mau ditonton, lacak progres season dan episode, beri rating, dan lihat di mana judul itu bisa ditonton di Indonesia.
 
-## Menjalankan lokal
+🌐 **Live:** https://rewind-tracker.vercel.app/
+
+## ✨ Fitur
+
+- **Koleksi berposter** — judul, status, rating, dan catatan dalam satu koleksi
+- **Lanjut nonton** — lacak season dan episode supaya gampang lanjutin series
+- **Tersedia di mana?** — cek ketersediaan streaming (langganan, sewa, beli) di Indonesia
+- **Cari dari TMDB** — tambah judul langsung dari database TMDB, atau isi manual
+- **Rating 1–10** — plus catatan pribadi di tiap judul
+- **Akun pribadi** — daftar dan masuk dengan email, datamu terpisah per akun
+
+## 🛠️ Teknologi
+
+- HTML, CSS, dan JavaScript biasa (ES modules, tanpa build step)
+- [Supabase](https://supabase.com) — Auth dan database (Row Level Security melindungi data tiap pengguna)
+- [TMDB API](https://www.themoviedb.org/documentation/api) — data film dan series
+- Edge Functions (Supabase/Deno) — `search-titles` dan `get-availability`
+- Deploy: [Vercel](https://vercel.com)
+
+## 🚀 Menjalankan lokal
 
 ```powershell
 python -m http.server 8080
 ```
 
-Buka <http://localhost:8080/index.html>.
+Buka http://localhost:8080/index.html.
 
-## Konfigurasi
+## ⚙️ Konfigurasi
 
-1. Buat proyek di <https://supabase.com>.
+1. Buat proyek di [supabase.com](https://supabase.com).
 2. Isi `js/config.js`:
 
 ```js
@@ -25,14 +44,14 @@ Kunci anon memang publik; RLS melindungi data tiap pengguna.
 3. Jalankan migrasi `supabase/migrations/0001_init.sql` di SQL Editor, atau `supabase db push` bila memakai Supabase CLI.
 4. (Pengembangan) Matikan konfirmasi email di Authentication → Providers → Email, agar daftar langsung bisa masuk.
 
-## Secret Edge Function
+### Secret Edge Function
 
 ```powershell
-supabase secrets set TMDB_TOKEN=<token TMDB v3> RAPIDAPI_KEY=<key RapidAPI Movie of the Night>
+supabase secrets set TMDB_TOKEN=<token>
 supabase functions deploy search-titles get-availability
 ```
 
-## Tes
+## 🧪 Tes
 
 ```powershell
 npm test
@@ -46,7 +65,7 @@ supabase db reset
 supabase test db
 ```
 
-## Halaman
+## 📄 Halaman
 
 | Berkas | Isi |
 | --- | --- |
@@ -58,8 +77,10 @@ supabase test db
 | `detail.html` | Detail, status, rating, ketersediaan |
 | `pengaturan.html` | Nama tampilan + negara |
 
-## Deploy
+## ☁️ Deploy
 
-Situs statis: Netlify, Vercel, atau GitHub Pages. Atur Site URL dan Redirect URL di Supabase → Authentication → URL Configuration ke alamat situs.
+Situs statis: Vercel, Netlify, atau GitHub Pages. Atur Site URL dan Redirect URL di Supabase → Authentication → URL Configuration ke alamat situs.
+
+---
 
 Data dari TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
